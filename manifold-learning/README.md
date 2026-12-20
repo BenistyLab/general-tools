@@ -6,16 +6,18 @@ This example uses simulated data to check whether `fit_parcel_alignment` can rec
 
 Let $x_{ia}$ be structural feature $a$ for subject $i$, and let $G_p$ contain the features assigned to parcel $p$. For each subject pair $i<j$, define the parcel-level squared structural dissimilarity
 
-$
+$$
 D_{ij,p}=\frac{1}{|G_p|}\sum_{a\in G_p}
 \left(\frac{x_{ia}-x_{ja}}{s_a}\right)^2.
-$
+$$
 
 By default, $s_a$ is the feature's standard deviation among the training subjects. With `standardize=False`, nonconstant features use $s_a=1$. A feature that is constant in the training split contributes zero. The target $d_Y(i,j)$ is the supplied dissimilarity between subjects $i$ and $j$. For connectivity matrices $Y_i$ and $Y_j$, this can be their Riemannian distance $d_{\mathrm R}(Y_i,Y_j)$.
 
+**Why use squared Euclidean distance in the structural view?** We use $d_X(i,j;u)^2=\sum_p u_pD_{ij,p}$, which is linear in the parcel coefficients $u$. The residual is therefore affine in $(\beta,u)$, so the squared-error loss is convex. The $\ell_1$ penalty and nonnegativity constraints preserve convexity. Ordinary Euclidean distance would introduce a square root, and the resulting fit has no general convexity guarantee. The target $d_Y(i,j)$ stays in the form supplied by the user. For example, a Riemannian distance can be used directly.
+
 For a training set with $m$ subject pairs, the function solves the convex problem
 
-$
+$$
 (\hat\beta,\hat u)
 \in
 \arg\min_{\beta\in\mathbb R,\;u\ge0}
@@ -24,15 +26,15 @@ $
 \left(d_Y(i,j)-\beta-\sum_p u_pD_{ij,p}\right)^2
 +\lambda\sum_p u_p
 \right].
-$
+$$
 
 The intercept $\beta$ accounts for a mean offset between the fitted structural dissimilarities and the target. Because $u\ge0$, $\|u\|_1=\sum_p u_p$. Increasing $\lambda$ makes coefficient weight more costly and can set some parcel coefficients exactly to zero. A zero coefficient removes that parcel from the fitted structural dissimilarity. The penalty acts before normalization, since the normalized weights always sum to one. For a nonzero fit, the reported weights are
 
-$
+$$
 \hat w_p=\frac{\hat u_p}{\sum_q\hat u_q},
 \qquad
 D^X_{ij}(\hat w)=\sum_p\hat w_pD_{ij,p}.
-$
+$$
 
 ### Choosing the penalty
 
