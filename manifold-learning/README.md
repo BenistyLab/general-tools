@@ -13,7 +13,9 @@ $$
 
 By default, $s_a$ is the feature's standard deviation among the training subjects. With `standardize=False`, nonconstant features use $s_a=1$. A feature that is constant in the training split contributes zero. The target $d_Y(i,j)$ is the supplied dissimilarity between subjects $i$ and $j$. For connectivity matrices $Y_i$ and $Y_j$, this can be their Riemannian distance $d_{\mathrm R}(Y_i,Y_j)$.
 
-**Why use squared Euclidean distance in the structural view?** We use $d_X(i,j;u)^2=\sum_p u_pD_{ij,p}$, which is linear in the parcel coefficients $u$. The residual is therefore affine in $(\beta,u)$, so the squared-error loss is convex. The $\ell_1$ penalty and nonnegativity constraints preserve convexity. Ordinary Euclidean distance would introduce a square root, and the resulting fit has no general convexity guarantee. The target $d_Y(i,j)$ stays in the form supplied by the user. For example, a Riemannian distance can be used directly.
+**Why use squared Euclidean distance in the structural view?** We use $d_X(i,j;u)^2=\sum_p u_pD_{ij,p}$, which is linear in the parcel coefficients $u$. The residual is therefore affine in $(\beta,u)$, so the squared-error loss is convex. The $\ell_1$ penalty and nonnegativity constraints preserve convexity. Ordinary Euclidean distance would introduce a square root, and the resulting fit has no general convexity guarantee.
+
+**Use the Riemannian distance $d_Y(i,j)=d_{\mathrm R}(Y_i,Y_j)$ directly.** The target distances are fixed, so they do not affect convexity. Squaring $d_Y$ changes the target geometry and can change the Pearson scores and learned weights.
 
 For a training set with $m$ subject pairs, the function solves the convex problem
 
@@ -119,7 +121,7 @@ The function uses five outer folds by default. In each outer fold, it uses four 
 
 ## Use your own data
 
-- Pass an `n_subjects × n_subjects` matrix of Riemannian distances as `y_distances`. It should be symmetric, with a zero diagonal.
+- Pass an `n_subjects × n_subjects` matrix of unsquared Riemannian distances as `y_distances`. It should be symmetric, with a zero diagonal.
 - Pass structural features as an `n_subjects × n_features` array `X`. Its rows must match the subject order of both axes of `y_distances`.
 - For one weight per parcel with multiple structural features, pass one parcel label per column in `feature_groups`. The function averages the squared feature differences within each parcel. By default, it scales each feature using the training subjects.
 - Use `result["weights"]` for the final normalized weights and compare `result["outer_pearson"]` with `result["outer_equal_weight_pearson"]` to assess held-out alignment.
